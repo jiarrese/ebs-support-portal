@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react'
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, Legend,
-  ResponsiveContainer, CartesianGrid,
+  ResponsiveContainer, CartesianGrid, LabelList,
 } from 'recharts'
 import { formatHours } from '@/lib/utils'
 
@@ -52,7 +52,11 @@ export default function HoursCharts({ entries }: Props) {
 
     const chartData = Object.entries(byMonth)
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([month, data]) => ({ month: formatMonth(month), ...data }))
+      .map(([month, data]) => ({
+        month: formatMonth(month),
+        ...data,
+        total: Object.values(data).reduce((acc, h) => acc + h, 0),
+      }))
 
     return { chartData, keys: allKeys }
   }, [entries, groupBy])
@@ -79,14 +83,23 @@ export default function HoursCharts({ entries }: Props) {
         </div>
       </div>
       <ResponsiveContainer width="100%" height={220}>
-        <BarChart data={chartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
+        <BarChart data={chartData} margin={{ top: 20, right: 0, left: -20, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
           <XAxis dataKey="month" tick={{ fontSize: 11 }} />
           <YAxis tick={{ fontSize: 11 }} unit="h" />
           <Tooltip formatter={(v) => [formatHours(Number(v))]} />
           <Legend wrapperStyle={{ fontSize: 11 }} />
           {keys.map((key, i) => (
-            <Bar key={key} dataKey={key} stackId="a" fill={COLORS[i % COLORS.length]} radius={i === keys.length - 1 ? [3, 3, 0, 0] : [0,0,0,0]} />
+            <Bar key={key} dataKey={key} stackId="a" fill={COLORS[i % COLORS.length]} radius={i === keys.length - 1 ? [3, 3, 0, 0] : [0,0,0,0]}>
+              {i === keys.length - 1 && (
+                <LabelList
+                  dataKey="total"
+                  position="top"
+                  formatter={(v?: React.ReactNode) => formatHours(Number(v))}
+                  style={{ fontSize: 11, fontWeight: 600, fill: '#374151' }}
+                />
+              )}
+            </Bar>
           ))}
         </BarChart>
       </ResponsiveContainer>

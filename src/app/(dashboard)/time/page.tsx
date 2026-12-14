@@ -4,6 +4,7 @@ import { formatHours, parseMultiFilter } from '@/lib/utils'
 import HoursCharts from '@/components/charts/HoursCharts'
 import TimeEntryTable from '@/components/time/TimeEntryTable'
 import ExportHorasButton from '@/components/time/ExportHorasButton'
+import DateRangeFilter from '@/components/time/DateRangeFilter'
 import { FilterSelect } from '@/components/tickets/FilterSelect'
 import { getCurrentProfile, isOpsRole } from '@/lib/auth'
 
@@ -107,17 +108,7 @@ export default async function TimePage({
 
       {/* Filtros */}
       <div className="flex flex-wrap gap-2 mb-5 items-end">
-        <form className="flex flex-wrap gap-2 items-end">
-          <div>
-            <label className="block text-xs text-gray-500 mb-1">Desde</label>
-            <input type="month" name="from" defaultValue={fromMonth} className="input py-1.5 text-sm w-auto" />
-          </div>
-          <div>
-            <label className="block text-xs text-gray-500 mb-1">Hasta</label>
-            <input type="month" name="to" defaultValue={toMonth} className="input py-1.5 text-sm w-auto" />
-          </div>
-          <button type="submit" className="btn-secondary py-1.5 text-sm">Filtrar</button>
-        </form>
+        <DateRangeFilter fromMonth={fromMonth} toMonth={toMonth} />
         <FilterSelect name="company" label="Empresa" current={searchParams.company} options={
           (companies ?? []).map((c: any) => ({ value: c.id, label: c.name }))
         } />
