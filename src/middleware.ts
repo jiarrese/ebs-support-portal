@@ -28,7 +28,16 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser()
 
-  if (!user && !request.nextUrl.pathname.startsWith('/login')) {
+  // /update-password tiene que ser accesible sin sesión todavía: el link de
+  // invitación/recuperación llega con ?code=... y ese código recién se
+  // intercambia por una sesión del lado del cliente al cargar esa página
+  // (flowType "pkce"). En el request inicial (SSR) todavía no hay cookie,
+  // así que si no la excluimos acá el middleware redirige a /login antes de
+  // que la página llegue a procesar el código.
+  const isPublicPath = request.nextUrl.pathname.startsWith('/login')
+    || request.nextUrl.pathname.startsWith('/update-password')
+
+  if (!user && !isPublicPath) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
@@ -36,5 +45,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|login).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|login|update-password).*)'],
 }
