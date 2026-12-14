@@ -42,9 +42,14 @@ export async function POST(request: Request) {
 
   const admin = createAdminClient()
 
+  // Igual que resetPasswordForEmail (login/page.tsx): mandar directo a
+  // /update-password. La página "/" detecta la invitación por el hash de la
+  // URL, pero con flowType "pkce" (default de @supabase/ssr) el código llega
+  // como query param, no como hash, así que esa detección nunca matcheaba y
+  // el usuario quedaba logueado sin haber podido crear contraseña.
   const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
     data: { full_name },
-    redirectTo: new URL('/', request.url).toString(),
+    redirectTo: new URL('/update-password', request.url).toString(),
   })
   if (inviteError || !invited.user) {
     return NextResponse.json({ error: inviteError?.message ?? 'No se pudo invitar al usuario' }, { status: 400 })
